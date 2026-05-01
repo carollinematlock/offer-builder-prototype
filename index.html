@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offer Builder — Coniq</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:         #283170;
+    --navy-20:      rgba(40,49,112,0.12);
+    --light-blue:   #319BD7;
+    --neutral-dark: #929296;
+    --neutral:      #B5B5B5;
+    --neutral-vdark:#757575;
+    --error:        #D61515;
+    --white:        #FFFFFF;
+    --bg:           #EFEFEF;
+    --sidebar-w:    260px;
+    --subnav-w:     220px;
+    --border:       #DCDCDC;
+    --text:         #2C2C2C;
+    --text-muted:   #757575;
+    --input-border: #C8C8C8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* TOPBAR */
+  .topbar { height: 48px; background: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: flex-end; padding: 0 24px; flex-shrink: 0; }
+  .topbar-right { font-size: 13px; color: var(--navy); font-weight: 600; }
+  .topbar-right span { color: var(--neutral-dark); font-weight: 400; }
+
+  /* SHELL */
+  .shell { display: flex; flex: 1; overflow: hidden; }
+
+  /* LEFT NAV */
+  .leftnav { width: var(--sidebar-w); background: var(--white); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; padding-top: 20px; overflow-y: auto; }
+  .brand { padding: 0 20px 24px; }
+  .nav-item { display: flex; align-items: center; gap: 14px; padding: 10px 20px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--navy); transition: background 0.12s; }
+  .nav-item:hover { background: var(--bg); }
+  .nav-item.active { background: var(--navy-20); }
+  .nav-item svg { flex-shrink: 0; opacity: 0.85; }
+  .nav-sub { padding: 6px 6px 6px 54px; font-size: 13px; color: var(--text-muted); cursor: pointer; }
+  .nav-sub:hover { color: var(--navy); }
+  .nav-sub.active { color: var(--navy); font-weight: 700; text-decoration: underline; }
+
+  /* STEP SUBNAV */
+  .subnav { width: var(--subnav-w); background: var(--white); border-right: 1px solid var(--border); padding: 28px 0; flex-shrink: 0; display: flex; flex-direction: column; overflow-y: auto; }
+  .subnav-context { padding: 0 20px 20px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+  .subnav-context-title { font-size: 14px; font-weight: 700; color: var(--text); }
+  .subnav-context-sub { font-size: 12px; color: var(--neutral-dark); margin-top: 2px; }
+  .subnav-step { display: flex; align-items: center; gap: 10px; padding: 9px 20px; font-size: 13px; color: var(--neutral-dark); cursor: pointer; transition: color 0.1s; }
+  .subnav-step:hover { color: var(--navy); }
+  .subnav-step.active { color: var(--navy); font-weight: 700; }
+  .subnav-step.completed { color: var(--navy); }
+  .subnav-step.hidden { display: none; }
+  .sdot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--neutral); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 10px; color: transparent; transition: all 0.15s; }
+  .subnav-step.active .sdot { border-color: var(--navy); background: var(--navy); color: white; font-size: 9px; }
+  .subnav-step.completed .sdot { border-color: var(--navy); background: var(--navy); color: white; font-size: 11px; }
+  .subnav-back { padding: 16px 20px 0; margin-top: auto; border-top: 1px solid var(--border); }
+  .subnav-back a { font-size: 12px; color: var(--neutral-dark); text-decoration: none; }
+  .subnav-back a:hover { color: var(--navy); }
+
+  /* CONTENT */
+  .content { flex: 1; padding: 32px 40px; overflow-y: auto; }
+  .content-inner { max-width: 820px; }
+
+  /* PAGE HEADER */
+  .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+  .page-title { font-size: 22px; font-weight: 700; color: var(--text); }
+  .page-subtitle { font-size: 13px; color: var(--neutral-dark); margin-top: 4px; line-height: 1.4; }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; border-radius: 4px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; border: none; transition: opacity 0.15s; text-transform: uppercase; letter-spacing: 0.04em; }
+  .btn-primary { background: var(--navy); color: white; }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-outline { background: transparent; color: var(--navy); border: 1.5px solid var(--navy); }
+  .btn-outline:hover { background: var(--navy-20); }
+  .btn-ghost { background: transparent; color: var(--neutral-vdark); border: 1.5px solid var(--neutral); }
+  .btn-ghost:hover { border-color: var(--neutral-vdark); }
+  .btn-danger { background: transparent; color: var(--error); border: 1.5px solid var(--error); }
+  .btn-sm { padding: 5px 14px; font-size: 12px; }
+
+  /* CARDS */
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 20px; }
+  .card-head { padding: 14px 20px; border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 0.06em; display: flex; align-items: center; gap: 8px; }
+  .card-body { padding: 20px; }
+
+  /* FORM */
+  .field { margin-bottom: 18px; }
+  .field:last-child { margin-bottom: 0; }
+  label { display: block; font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+  .field-desc { font-size: 12px; color: var(--neutral-dark); margin-bottom: 6px; line-height: 1.4; }
+  .req { color: var(--error); }
+  .opt { font-size: 11px; color: var(--neutral); font-weight: 400; margin-left: 3px; }
+  input[type=text], input[type=date], input[type=time], input[type=number], textarea, select { width: 100%; padding: 8px 12px; border: 1px solid var(--input-border); border-radius: 3px; font-family: inherit; font-size: 13px; color: var(--text); background: var(--white); outline: none; transition: border-color 0.15s; }
+  input:focus, textarea:focus, select:focus { border-color: var(--light-blue); box-shadow: 0 0 0 2px rgba(49,155,215,0.15); }
+  textarea { resize: vertical; min-height: 80px; }
+  select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23929296' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .char-count { font-size: 11px; color: var(--neutral); text-align: right; margin-top: 3px; }
+  .char-count.warn { color: var(--error); }
+
+  /* OFFER TYPE GRID */
+  .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .type-card { border: 1.5px solid var(--border); border-radius: 4px; padding: 16px 18px; cursor: pointer; transition: border-color 0.15s, background 0.15s; background: var(--white); position: relative; }
+  .type-card:hover { border-color: var(--light-blue); }
+  .type-card.selected { border-color: var(--navy); background: rgba(40,49,112,0.04); }
+  .type-card.selected::after { content: ''; position: absolute; top: 12px; right: 12px; width: 16px; height: 16px; border-radius: 50%; background: var(--navy) url("data:image/svg+xml,%3Csvg width='8' height='6' viewBox='0 0 8 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 3L3 5L7 1' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center; }
+  .type-card.wide { grid-column: 1 / -1; }
+  .type-icon { font-size: 20px; margin-bottom: 8px; }
+  .type-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+  .type-desc { font-size: 12px; color: var(--neutral-dark); line-height: 1.4; }
+
+  /* NOTICE */
+  .notice { padding: 12px 14px; border-radius: 3px; font-size: 13px; margin-bottom: 16px; display: flex; gap: 10px; align-items: flex-start; line-height: 1.5; }
+  .notice-info { background: rgba(49,155,215,0.08); border: 1px solid rgba(49,155,215,0.3); color: #1a6899; }
+  .notice-warn { background: #FFF8E6; border: 1px solid #F0C050; color: #7a5500; }
+  .notice-new { background: rgba(40,49,112,0.06); border: 1px solid rgba(40,49,112,0.2); color: var(--navy); }
+
+  /* RADIO CARDS */
+  .radio-list { display: flex; flex-direction: column; gap: 8px; }
+  .radio-card { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 3px; cursor: pointer; transition: border-color 0.12s, background 0.12s; background: var(--white); }
+  .radio-card:hover { border-color: var(--light-blue); }
+  .radio-card.sel { border-color: var(--navy); background: rgba(40,49,112,0.04); }
+  .rdot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--input-border); flex-shrink: 0; margin-top: 2px; transition: all 0.12s; }
+  .radio-card.sel .rdot { border-color: var(--navy); background: var(--navy); box-shadow: inset 0 0 0 3px white; }
+  .radio-label { font-size: 13px; font-weight: 700; color: var(--text); }
+  .radio-desc { font-size: 12px; color: var(--neutral-dark); margin-top: 2px; }
+
+  /* TOGGLE */
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--bg); }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-info { flex: 1; }
+  .toggle-label { font-size: 13px; font-weight: 700; }
+  .toggle-desc-sm { font-size: 12px; color: var(--neutral-dark); margin-top: 1px; }
+  .tog { width: 38px; height: 22px; border-radius: 11px; background: var(--neutral); flex-shrink: 0; margin-left: 16px; position: relative; cursor: pointer; transition: background 0.2s; }
+  .tog::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: white; top: 2px; left: 2px; transition: left 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+  .tog.on { background: var(--navy); }
+  .tog.on::after { left: 18px; }
+
+  /* DAYS */
+  .days { display: flex; gap: 6px; }
+  .day { width: 44px; height: 36px; border-radius: 3px; border: 1px solid var(--input-border); background: var(--white); font-family: inherit; font-size: 12px; font-weight: 700; color: var(--neutral-dark); cursor: pointer; transition: all 0.12s; }
+  .day:hover { border-color: var(--navy); color: var(--navy); }
+  .day.on { background: var(--navy); border-color: var(--navy); color: white; }
+
+  /* TIER TABLE */
+  .tier-table { width: 100%; border-collapse: collapse; }
+  .tier-table th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--neutral-dark); padding: 0 0 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  .tier-table th:not(:first-child) { padding-left: 12px; }
+  .tier-table td { padding: 10px 0; border-bottom: 1px solid var(--bg); vertical-align: middle; }
+  .tier-table td:not(:first-child) { padding-left: 12px; }
+  .tier-table tr:last-child td { border-bottom: none; }
+  .tier-name { font-size: 13px; font-weight: 700; }
+  .tier-table input { width: 130px; }
+
+  /* CAPS */
+  .cap-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--bg); font-size: 13px; }
+  .cap-row:last-child { border-bottom: none; }
+  .cap-label { min-width: 240px; font-weight: 700; }
+  .cap-row input { width: 110px; }
+  .cap-suffix { color: var(--neutral-dark); }
+
+  /* TAGS */
+  .tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 10px; border: 1px solid var(--input-border); border-radius: 3px; min-height: 38px; cursor: text; background: white; }
+  .tags-wrap:focus-within { border-color: var(--light-blue); box-shadow: 0 0 0 2px rgba(49,155,215,0.15); }
+  .tag-pill { background: var(--navy-20); border-radius: 2px; padding: 2px 8px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; color: var(--navy); }
+  .tag-x { cursor: pointer; font-size: 15px; line-height: 1; opacity: 0.5; }
+  .tag-x:hover { opacity: 1; }
+  .tags-wrap input { border: none; outline: none; font-family: inherit; font-size: 13px; flex: 1; min-width: 80px; }
+
+  /* UPLOAD */
+  .upload-zone { border: 2px dashed var(--border); border-radius: 3px; padding: 24px; text-align: center; cursor: pointer; transition: all 0.15s; }
+  .upload-zone:hover { border-color: var(--light-blue); background: rgba(49,155,215,0.04); }
+  .upload-icon { font-size: 24px; margin-bottom: 6px; }
+  .upload-text { font-size: 13px; color: var(--neutral-dark); }
+  .upload-hint { font-size: 11px; color: var(--neutral); margin-top: 3px; }
+
+  /* CONDITIONAL */
+  .cond { display: none; }
+  .cond.show { display: block; }
+  .cond-indent { background: var(--bg); border-radius: 3px; padding: 14px; margin-top: 8px; }
+
+  /* HIDDEN BY TYPE */
+  .type-hidden { display: none !important; }
+
+  /* BADGE */
+  .badge { background: var(--light-blue); color: white; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; padding: 1px 6px; border-radius: 2px; text-transform: uppercase; vertical-align: middle; margin-left: 4px; }
+  .badge-new { background: var(--navy); }
+
+  /* REVIEW */
+  .review-group { margin-bottom: 20px; }
+  .review-group-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--neutral-dark); padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .review-row { display: flex; justify-content: space-between; padding: 9px 0; font-size: 13px; border-bottom: 1px solid var(--bg); }
+  .review-row:last-child { border-bottom: none; }
+  .rv-key { color: var(--neutral-dark); }
+  .rv-val { font-weight: 700; text-align: right; max-width: 55%; }
+
+  /* STEP SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp 0.18s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* FOOTER */
+  .footer { background: var(--white); border-top: 1px solid var(--border); padding: 14px 40px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; padding-left: calc(var(--sidebar-w) + var(--subnav-w) + 40px); }
+  .footer-right { display: flex; gap: 10px; }
+
+  /* INLINE LINKED-EXPIRY ROW */
+  .inline-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .inline-row input { width: 110px; }
+  .inline-row span { color: var(--neutral-dark); white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-right">Max Shopping Centre Group ▾ &nbsp;<span>(Logout)</span></div>
+</div>
+
+<div class="shell">
+
+  <!-- LEFT NAV -->
+  <nav class="leftnav">
+    <div class="brand">
+      <svg width="110" height="32" viewBox="0 0 160 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="22" r="16" fill="#283170"/><circle cx="20" cy="22" r="8" fill="#319BD7"/><circle cx="20" cy="22" r="4" fill="#283170"/>
+        <rect x="28" y="28" width="10" height="4" rx="2" transform="rotate(-40 28 28)" fill="#319BD7"/>
+        <text x="44" y="30" font-family="Nunito Sans, sans-serif" font-weight="700" font-size="20" fill="#319BD7">coniq</text>
+      </svg>
+    </div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#283170" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Analytics</div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#283170" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Transactions</div>
+    <div class="nav-item active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#283170" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>Loyalty Program</div>
+    <div class="nav-sub active">Offer Management</div>
+    <div class="nav-sub">Referral Program</div>
+    <div class="nav-sub">Sign-Up Forms</div>
+    <div class="nav-sub">Program Settings</div>
+    <div class="nav-item" style="margin-top:8px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#283170" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Audience</div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#283170" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>Settings</div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#283170" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>Help</div>
+  </nav>
+
+  <!-- STEP SUBNAV -->
+  <div class="subnav">
+    <div class="subnav-context">
+      <div class="subnav-context-title" id="offerNameDisplay">New Offer</div>
+      <div class="subnav-context-sub" id="offerTypeDisplay">Draft</div>
+    </div>
+    <!-- Steps rendered by JS -->
+    <div id="stepNav"></div>
+    <div class="subnav-back"><a href="#">« Return to offer list</a></div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <div class="content-inner">
+
+      <!-- ═══════════════════════════════════════════════
+           STEP 1 — OFFER TYPE
+      ════════════════════════════════════════════════ -->
+      <div class="screen active" id="s0">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Offer Type</div>
+            <div class="page-subtitle">Choose the redemption method. This cannot be changed after the offer is created.</div>
+          </div>
+        </div>
+
+        <div class="notice notice-warn">
+          <span>⚠&nbsp;</span>
+          <span>The offer type determines which fields are required and how it is redeemed. <strong>It cannot be changed after creation.</strong></span>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <div class="type-grid">
+              <div class="type-card" onclick="selectType(this,'scanner')">
+                <div class="type-icon">📷</div>
+                <div class="type-name">Scanner</div>
+                <div class="type-desc">Redeemed by scanning a barcode or QR code at a physical location. Requires transaction details.</div>
+              </div>
+              <div class="type-card" onclick="selectType(this,'app')">
+                <div class="type-icon">📱</div>
+                <div class="type-name">App</div>
+                <div class="type-desc">Redeemed directly in the customer app via a coupon code, generic code, or customer message.</div>
+              </div>
+              <div class="type-card" onclick="selectType(this,'ecomm')">
+                <div class="type-icon">🛒</div>
+                <div class="type-name">E-commerce</div>
+                <div class="type-desc">Online purchase. Supports discount codes, minimum purchase values, and transaction API rules.</div>
+              </div>
+              <div class="type-card" onclick="selectType(this,'pos')">
+                <div class="type-icon">🖥️</div>
+                <div class="type-name">Point of Sale</div>
+                <div class="type-desc">Applied at a physical till via the Transaction API. Includes postcode and transaction requirements.</div>
+              </div>
+              <div class="type-card wide" onclick="selectType(this,'news')">
+                <div class="type-icon">📣</div>
+                <div class="type-name">News / Event / Promotion</div>
+                <div class="type-desc">Informational content displayed in the app — no redemption action required. Location is optional.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">Identification</div>
+          <div class="card-body">
+            <div class="field">
+              <label>Internal offer name <span class="req">*</span></label>
+              <div class="field-desc">Only visible to your team. Customers see the Title set in Creative Content.</div>
+              <input type="text" id="offerName" placeholder="e.g. Summer Sale 20% Off — Menswear"
+                oninput="document.getElementById('offerNameDisplay').textContent = this.value || 'New Offer'">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>External ID <span class="opt">optional</span></label>
+                <div class="field-desc">Your internal reference for mapping to external systems.</div>
+                <input type="text" placeholder="e.g. OFFER-2024-001">
+              </div>
+              <div class="field">
+                <label>Tags <span class="opt">optional</span></label>
+                <div class="field-desc">For internal organisation only.</div>
+                <div class="tags-wrap" onclick="this.querySelector('input').focus()">
+                  <input type="text" placeholder="Type and press Enter" onkeydown="addTag(event,this)">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════
+           STEP 2 — CREATIVE CONTENT
+      ════════════════════════════════════════════════ -->
+      <div class="screen" id="s1">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Creative Content</div>
+            <div class="page-subtitle">What customers see in the app. Add content per language as needed.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">Copy</div>
+          <div class="card-body">
+            <div class="field">
+              <label>Title <span class="req">*</span></label>
+              <input type="text" id="titleField" placeholder="e.g. 20% off your next purchase" oninput="cnt(this,'tc',60)">
+              <div class="char-count" id="tc">0 / 60</div>
+            </div>
+            <div class="field">
+              <label>Short description <span class="opt">optional</span></label>
+              <div class="field-desc">Brief tagline shown on offer cards. Maximum 23 characters.</div>
+              <input type="text" maxlength="23" placeholder="e.g. Up to 20% savings" oninput="cnt(this,'sc',23)">
+              <div class="char-count" id="sc">0 / 23</div>
+            </div>
+            <div class="field">
+              <label>Description <span class="req">*</span></label>
+              <textarea placeholder="Full offer description shown on the detail page…" rows="4"></textarea>
+            </div>
+            <div class="field">
+              <label>Terms &amp; Conditions <span class="opt">optional</span></label>
+              <textarea placeholder="Any terms, restrictions, or exclusions…" rows="3"></textarea>
+            </div>
+
+            <!-- ALL EXCEPT NEWS: internal notes -->
+            <div class="field type-field" data-show="scanner,app,ecomm,pos">
+              <label>Internal notes <span class="opt">optional</span></label>
+              <textarea placeholder="Notes for your team — not visible to customers…" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">Images</div>
+          <div class="card-body">
+            <div class="field-row">
+              <div class="field">
+                <label>Offer image <span class="opt">optional</span></label>
+                <div class="upload-zone"><div class="upload-icon">🖼️</div><div class="upload-text">Click to upload or drag &amp; drop</div><div class="upload-hint">Recommended: 1200 × 628px · JPG or PNG</div></div>
+                <input type="text" placeholder="Alt text for accessibility" style="margin-top:8px;">
+              </div>
+              <div class="field">
+                <label>Logo <span class="opt">optional</span></label>
+                <div class="upload-zone"><div class="upload-icon">🏷️</div><div class="upload-text">Click to upload or drag &amp; drop</div><div class="upload-hint">Recommended: 400 × 400px · PNG</div></div>
+                <input type="text" placeholder="Alt text for accessibility" style="margin-top:8px;">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════
+           STEP 3 — WHERE & WHEN
+      ════════════════════════════════════════════════ -->
+      <div class="screen" id="s2">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Where &amp; When</div>
+            <div class="page-subtitle">Set where this offer is valid and during which dates and times.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">Location</div>
+          <div class="card-body">
+            <div class="field">
+              <label id="locLabel">Location or location group <span class="req" id="locReq">*</span></label>
+              <div class="field-desc" id="locDesc">Select where this offer can be redeemed.</div>
+              <select onchange="handleLocGroup(this)">
+                <option value="">— Select —</option>
+                <option value="g">All Locations</option>
+                <option value="g">London Group</option>
+                <option value="g">North England Group</option>
+                <option value="l">Oxford Street</option>
+                <option value="l">Canary Wharf</option>
+              </select>
+            </div>
+            <div class="cond" id="excludeCond">
+              <div class="cond-indent">
+                <div class="field" style="margin-bottom:0;">
+                  <label>Exclude specific locations <span class="opt">optional</span></label>
+                  <select><option>— None —</option><option>Oxford Street</option><option>Canary Wharf</option></select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">Dates</div>
+          <div class="card-body">
+            <div class="field-row">
+              <div class="field">
+                <label>Start date <span class="req">*</span></label>
+                <input type="date" id="startDate">
+              </div>
+              <div class="field">
+                <label>End date <span class="opt">optional — leave blank for no expiry</span></label>
+                <input type="date" id="endDate">
+              </div>
+            </div>
+            <div class="field">
+              <label>Start displaying offer on <span class="opt">optional</span></label>
+              <div class="field-desc">The date the offer becomes visible in the app — can be before the redemption start date.</div>
+              <input type="date">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">Valid Days &amp; Hours</div>
+          <div class="card-body">
+            <div class="field">
+              <label>Valid on <span class="opt">optional — leave blank for all days</span></label>
+              <div class="days">
+                <button class="day on" onclick="this.classList.toggle('on')">Mon</button>
+                <button class="day on" onclick="this.classList.toggle('on')">Tue</button>
+                <button class="day on" onclick="this.classList.toggle('on')">Wed</button>
+                <button class="day on" onclick="this.classList.toggle('on')">Thu</button>
+                <button class="day on" onclick="this.classList.toggle('on')">Fri</button>
+                <button class="day" onclick="this.classList.toggle('on')">Sat</button>
+                <button class="day" onclick="this.classList.toggle('on')">Sun</button>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label>Valid hours <span class="opt">optional</span></label>
+              <div class="radio-list" style="flex-direction:row; gap:8px;">
+                <div class="radio-card sel" style="flex:1;" onclick="selRadio(this); document.getElementById('timeFields').style.display='none'"><div class="rdot"></div><div class="radio-label">All hours</div></div>
+                <div class="radio-card" style="flex:1;" onclick="selRadio(this); document.getElementById('timeFields').style.display='grid'"><div class="rdot"></div><div class="radio-label">Specific hours</div></div>
+              </div>
+            </div>
+            <div class="field-row" id="timeFields" style="display:none; margin-bottom:0;">
+              <div class="field" style="margin-bottom:0;"><label>From</label><input type="time" value="09:00"></div>
+              <div class="field" style="margin-bottom:0;"><label>Until</label><input type="time" value="17:00"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════
+           STEP 4 — PROGRAMME & POINTS
+      ════════════════════════════════════════════════ -->
+      <div class="screen" id="s3">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Programme &amp; Points</div>
+            <div class="page-subtitle">Link this offer to a loyalty programme and configure points — all in one place.</div>
+          </div>
+        </div>
+
+        <div class="notice notice-new">
+          <span>✨&nbsp;</span>
+          <span>Points cost is now set <strong>here, on the offer</strong> — not separately inside the loyalty programme.</span>
+        </div>
+
+        <div class="card">
+          <div class="card-head">Programme &amp; Tiers</div>
+          <div class="card-body">
+            <div class="field">
+              <label>Programme <span class="req">*</span></label>
+              <select onchange="showTiers(this)">
+                <option value="">— Select a programme —</option>
+                <option>Main Loyalty Programme</option>
+                <option>Premium Members</option>
+                <option>VIP Club</option>
+              </select>
+            </div>
+
+            <!-- Points cost — all types except News -->
+            <div class="cond type-field" id="tierSection" data-show="scanner,app,ecomm,pos">
+              <div class="field" style="margin-bottom:10px;">
+                <label>Points cost &amp; points earned per tier <span class="opt">optional — leave blank if free or not applicable</span></label>
+              </div>
+              <table class="tier-table">
+                <thead>
+                  <tr><th>Tier</th><th>Points cost</th><th>Points earned on redemption</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="tier-name">🥉 Bronze</span></td><td><input type="number" placeholder="e.g. 500" min="0"></td><td><input type="number" placeholder="e.g. 100" min="0"></td></tr>
+                  <tr><td><span class="tier-name">🥈 Silver</span></td><td><input type="number" placeholder="e.g. 400" min="0"></td><td><input type="number" placeholder="e.g. 150" min="0"></td></tr>
+                  <tr><td><span class="tier-name">🥇 Gold</span></td><td><input type="number" placeholder="e.g. 300" min="0"></td><td><input type="number" placeholder="e.g. 200" min="0"></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transaction & Verification — Scanner, E-comm, POS -->
+        <div class="card type-field" data-show="scanner,ecomm,pos">
+          <div class="card-head">Transaction &amp; Verification</div>
+          <div class="card-body">
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-label">Transaction amount required?</div>
+                <div class="toggle-desc-sm">Customer must enter the spend amount at redemption</div>
+              </div>
+              <div class="tog" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-label">Postcode required?</div>
+                <div class="toggle-desc-sm">Customer must enter their postcode at redemption</div>
+              </div>
+              <div class="tog" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Minimum purchase — E-comm, POS only -->
+        <div class="card type-field" data-show="ecomm,pos">
+          <div class="card-head">Purchase Requirements</div>
+          <div class="card-body">
+            <div class="field" style="margin-bottom:0;">
+              <label>Minimum purchase value <span class="opt">optional</span></label>
+              <div class="field-desc">Customer must spend at least this amount for the offer to apply.</div>
+              <div class="inline-row">
+                <span>£</span>
+                <input type="number" placeholder="e.g. 25.00" min="0" step="0.01" style="width:160px;">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Linked offer expiry — Scanner, App, E-comm, POS -->
+        <div class="card type-field" data-show="scanner,app,ecomm,pos">
+          <div class="card-head">Linked Offer Settings</div>
+          <div class="card-body">
+            <div class="field" style="margin-bottom:0;">
+              <label>Linked offer expiry <span class="opt">optional</span></label>
+              <div class="field-desc">If this offer is redeemed as a linked offer, set the number of days until it expires after being issued.</div>
+              <div class="inline-row">
+                <span>Expires after</span>
+                <input type="number" placeholder="e.g. 30" min="1">
+                <span>days</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ═══════════════════════════════════════════════
+           STEP 5 — REDEMPTION RULES
+           Hidden for: news
+      ════════════════════════════════════════════════ -->
+      <div class="screen" id="s4">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Redemption Rules</div>
+            <div class="page-subtitle">Control how many times this offer can be used — overall and per customer.</div>
+          </div>
+        </div>
+
+        <!-- ── REDEMPTION METHOD ──
+             App:          flow selector (coupon with timer / generic code / message)
+                           → if coupon selected: code type (auto / custom)
+                           → if message selected: customer message textarea
+             E-comm / POS: optional toggle → if on: code type (auto / custom)
+             Scanner:      neither (handled by scanner hardware)
+        -->
+        <div class="card type-field" data-show="app,ecomm,pos">
+          <div class="card-head">Redemption Method</div>
+          <div class="card-body">
+
+            <!-- APP: flow selector -->
+            <div class="type-field" data-show="app">
+              <div class="field" style="margin-bottom:0;">
+                <label>How does the customer redeem this offer? <span class="req">*</span></label>
+                <div class="field-desc">Choose the in-app redemption experience. This replaces the previous tag-based configuration.</div>
+                <div class="radio-list" style="margin-top:10px;">
+                  <div class="radio-card sel" onclick="selAppFlow(this,'coupon')">
+                    <div class="rdot"></div>
+                    <div>
+                      <div class="radio-label">Coupon code with timer</div>
+                      <div class="radio-desc">A code is revealed with a countdown timer — best when staff needs to verify in-store.</div>
+                    </div>
+                  </div>
+                  <div class="radio-card" onclick="selAppFlow(this,'autogen')">
+                    <div class="rdot"></div>
+                    <div>
+                      <div class="radio-label">Auto-generated code with timer</div>
+                      <div class="radio-desc">A unique code generated automatically, shown with a countdown timer.</div>
+                    </div>
+                  </div>
+                  <div class="radio-card" onclick="selAppFlow(this,'message')">
+                    <div class="rdot"></div>
+                    <div>
+                      <div class="radio-label">Customer message without timer</div>
+                      <div class="radio-desc">A message shown on screen — no code, no timer. Good for automatic or informational offers.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Shown when coupon code with timer selected -->
+              <div class="cond cond-indent show" id="appCodeSection" style="margin-top:14px;">
+                <div class="field" style="margin-bottom:0;">
+                  <label>Coupon code <span class="req">*</span></label>
+                  <div class="field-desc">Enter the code the customer will see and present for redemption.</div>
+                  <input type="text" placeholder="e.g. SUMMER20">
+                </div>
+              </div>
+
+              <!-- Shown when message selected -->
+              <div class="cond cond-indent" id="appMessageSection" style="margin-top:14px;">
+                <div class="field" style="margin-bottom:0;">
+                  <label>Customer message <span class="req">*</span></label>
+                  <div class="field-desc">Displayed to the customer after they trigger redemption.</div>
+                  <textarea placeholder="e.g. Show this screen to a member of staff…" rows="3"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- E-COMM / POS: optional coupon toggle -->
+            <div class="type-field" data-show="ecomm,pos">
+              <div class="toggle-row" style="padding-top:0;">
+                <div class="toggle-info">
+                  <div class="toggle-label">Use a coupon code for this offer?</div>
+                  <div class="toggle-desc-sm">Optional — leave off if redemption is handled without a code</div>
+                </div>
+                <div class="tog" id="ecommCouponToggle" onclick="toggleEcommCoupon(this)"></div>
+              </div>
+              <div class="cond cond-indent" id="ecommCodeSection">
+                <div class="field" style="margin-bottom:0;">
+                  <label>Coupon code <span class="req">*</span></label>
+                  <div class="field-desc">Enter the code customers will use at checkout.</div>
+                  <input type="text" placeholder="e.g. SUMMER20">
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">Overall Cap</div>
+          <div class="card-body">
+            <div class="notice notice-info" style="margin-bottom:16px;"><span>ℹ&nbsp;</span><span>Leave blank for unlimited. These caps apply across all customers combined.</span></div>
+            <div class="cap-row"><span class="cap-label">Max total redemptions</span><input type="number" placeholder="∞" min="1"><span class="cap-suffix">total</span></div>
+            <div class="cap-row"><span class="cap-label">Max daily redemptions</span><input type="number" placeholder="∞" min="1"><span class="cap-suffix">per day</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">Per-Customer Cap <span class="badge badge-new">New</span></div>
+          <div class="card-body">
+            <div class="notice notice-new" style="margin-bottom:16px;"><span>✨&nbsp;</span><span>These limits apply individually to each customer.</span></div>
+            <div class="cap-row"><span class="cap-label">Max per customer</span><input type="number" placeholder="∞" min="1"><span class="cap-suffix">times total per customer</span></div>
+            <div class="cap-row"><span class="cap-label">Max per customer per day</span><input type="number" placeholder="∞" min="1"><span class="cap-suffix">times per day per customer</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════
+           STEP 6 — DISCOUNT & VALUE
+           Shown for: scanner, ecomm, pos only
+      ════════════════════════════════════════════════ -->
+      <div class="screen" id="s5">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Discount &amp; Offer Value</div>
+            <div class="page-subtitle">Define what the customer receives when they redeem this offer.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">Offer Value Type</div>
+          <div class="card-body">
+            <div class="radio-list">
+              <div class="radio-card sel" onclick="selDiscount(this,'disc')">
+                <div class="rdot"></div>
+                <div><div class="radio-label">Discount</div><div class="radio-desc">A percentage or fixed amount off the purchase.</div></div>
+              </div>
+              <div class="radio-card" onclick="selDiscount(this,'free')">
+                <div class="rdot"></div>
+                <div><div class="radio-label">Free item</div><div class="radio-desc">Customer receives a specific free item.</div></div>
+              </div>
+              <div class="radio-card" onclick="selDiscount(this,'special')">
+                <div class="rdot"></div>
+                <div><div class="radio-label">Item at special price</div><div class="radio-desc">A specific item offered at a discounted price.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DISCOUNT DETAILS — Scanner version (no "Applies to", full transaction only) -->
+        <div class="card" id="discCard">
+          <div class="card-head">Discount Details</div>
+          <div class="card-body">
+
+            <!-- E-comm/POS only: Applies to -->
+            <div class="type-field" data-show="ecomm,pos" id="appliesToSection">
+              <div class="field">
+                <label>Applies to</label>
+                <div class="radio-list" style="flex-direction:row; gap:8px;">
+                  <div class="radio-card sel" style="flex:1;" onclick="selAppliesTo(this,'full')">
+                    <div class="rdot"></div><div class="radio-label">Entire purchase</div>
+                  </div>
+                  <div class="radio-card" style="flex:1;" onclick="selAppliesTo(this,'item')">
+                    <div class="rdot"></div><div class="radio-label">Specific item</div>
+                  </div>
+                </div>
+              </div>
+              <!-- Revealed when Specific item selected -->
+              <div class="cond cond-indent" id="specificItemCode" style="margin-bottom:16px;">
+                <div class="field" style="margin-bottom:0;">
+                  <label>Item code <span class="req">*</span></label>
+                  <div class="field-desc">The integrator uses this to identify which item the discount applies to.</div>
+                  <input type="text" placeholder="e.g. SKU-1234">
+                </div>
+              </div>
+            </div>
+
+            <!-- Scanner only: note explaining full-transaction assumption -->
+            <div class="type-field notice notice-info" data-show="scanner" style="margin-bottom:16px;">
+              <span>ℹ&nbsp;</span>
+              <span>Scanner offers apply to the entire transaction — item-level discounts are not supported as the scanner cannot read SKU data.</span>
+            </div>
+
+            <!-- Discount type — all types -->
+            <div class="field">
+              <label>Discount type</label>
+              <div class="radio-list" style="flex-direction:row; gap:8px;">
+                <div class="radio-card sel" style="flex:1;" onclick="selRadio(this); document.getElementById('pctF').style.display='grid'; document.getElementById('amtF').style.display='none'">
+                  <div class="rdot"></div><div class="radio-label">Percentage (%)</div>
+                </div>
+                <div class="radio-card" style="flex:1;" onclick="selRadio(this); document.getElementById('pctF').style.display='none'; document.getElementById('amtF').style.display='block'">
+                  <div class="rdot"></div><div class="radio-label">Fixed amount</div>
+                </div>
+              </div>
+            </div>
+            <div class="field-row" id="pctF" style="margin-bottom:0;">
+              <div class="field" style="margin-bottom:0;"><label>Percentage</label><input type="number" placeholder="e.g. 20" min="1" max="100"></div>
+              <div class="field" style="margin-bottom:0;"><label>Max discount ($) <span class="opt">optional</span></label><input type="number" placeholder="e.g. 50.00" step="0.01"></div>
+            </div>
+            <div class="field" id="amtF" style="display:none; margin-bottom:0;">
+              <label>Amount ($)</label><input type="number" placeholder="e.g. 10.00" step="0.01">
+            </div>
+          </div>
+        </div>
+
+        <!-- FREE ITEM -->
+        <div class="card" id="freeCard" style="display:none;">
+          <div class="card-head">Free Item</div>
+          <div class="card-body">
+            <div class="field" style="margin-bottom:0;">
+              <label>Item name <span class="req">*</span></label>
+              <input type="text" placeholder="e.g. Large Cappuccino">
+            </div>
+          </div>
+        </div>
+
+        <!-- SPECIAL PRICE ITEM -->
+        <div class="card" id="specialCard" style="display:none;">
+          <div class="card-head">Special Price Item</div>
+          <div class="card-body">
+            <!-- Scanner: item name; E-comm/POS: item name -->
+            <div class="field">
+              <label>Item name <span class="req">*</span></label>
+              <input type="text" placeholder="e.g. Large Cappuccino">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Number of items</label>
+                <input type="number" placeholder="e.g. 1" min="1">
+              </div>
+              <div class="field">
+                <label>Special price ($) <span class="req">*</span></label>
+                <input type="number" placeholder="e.g. 3.50" min="0" step="0.01">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════
+           STEP 7 (or fewer) — REVIEW & PUBLISH
+      ════════════════════════════════════════════════ -->
+      <div class="screen" id="sReview">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Review &amp; Publish</div>
+            <div class="page-subtitle">Check everything before going live. Some settings cannot be changed after publishing.</div>
+          </div>
+          <button class="btn btn-danger btn-sm">DELETE</button>
+        </div>
+
+        <div class="notice notice-warn">
+          <span>⚠&nbsp;</span>
+          <div>
+            <strong>Before you publish:</strong>
+            <ul style="margin-top:5px; padding-left:16px; font-size:13px; line-height:1.7;">
+              <li>Offer type cannot be changed after creation</li>
+              <li>Earning rules cannot be edited after the start date</li>
+              <li>Spending rules cannot be edited 1 day before the start date</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <div class="review-group">
+              <div class="review-group-title">Offer Identity</div>
+              <div class="review-row"><span class="rv-key">Type</span><span class="rv-val" id="rvType">—</span></div>
+              <div class="review-row"><span class="rv-key">Internal name</span><span class="rv-val" id="rvName">—</span></div>
+            </div>
+            <div class="review-group">
+              <div class="review-group-title">Content</div>
+              <div class="review-row"><span class="rv-key">Title</span><span class="rv-val" id="rvTitle">—</span></div>
+            </div>
+            <div class="review-group">
+              <div class="review-group-title">Validity</div>
+              <div class="review-row"><span class="rv-key">Start date</span><span class="rv-val" id="rvStart">—</span></div>
+              <div class="review-row"><span class="rv-key">End date</span><span class="rv-val" id="rvEnd">No expiry</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:12px; margin-top:4px;">
+          <button class="btn btn-ghost" onclick="alert('Saved as draft!')">SAVE AS DRAFT</button>
+          <button class="btn btn-primary" onclick="alert('✅ Offer published!')">PUBLISH OFFER</button>
+        </div>
+      </div>
+
+    </div><!-- /content-inner -->
+  </div><!-- /content -->
+</div><!-- /shell -->
+
+<!-- FOOTER -->
+<div class="footer">
+  <button class="btn btn-ghost" id="backBtn" onclick="prevStep()" style="visibility:hidden;">BACK</button>
+  <div class="footer-right">
+    <button class="btn btn-ghost" onclick="alert('Saved as draft!')">SAVE DRAFT</button>
+    <button class="btn btn-primary" id="nextBtn" onclick="nextStep()">CONTINUE</button>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// STEP DEFINITIONS
+// Each step has an id (maps to a screen div),
+// a label, and which types it's visible for.
+// 'all' = every type including news.
+// ─────────────────────────────────────────────
+const STEPS = [
+  { id: 's0',     label: 'Offer Type',           types: 'all' },
+  { id: 's1',     label: 'Creative Content',     types: 'all' },
+  { id: 's2',     label: 'Where & When',         types: 'all' },
+  { id: 's3',     label: 'Programme & Points',   types: 'all' },
+  { id: 's4',     label: 'Redemption Rules',     types: ['scanner','app','ecomm','pos'] },
+  { id: 's5',     label: 'Discount & Value',     types: ['scanner','ecomm','pos'] },
+  { id: 'sReview',label: 'Review & Publish',     types: 'all' },
+];
+
+const TYPE_NAMES = {
+  scanner: 'Scanner',
+  app:     'App',
+  ecomm:   'E-commerce',
+  pos:     'Point of Sale',
+  news:    'News / Event / Promotion'
+};
+
+let offerType = null;
+let cur = 0; // index into ACTIVE steps
+
+// Returns the filtered step list for the current type
+function activeSteps() {
+  if (!offerType) return STEPS; // show all until type chosen
+  return STEPS.filter(s =>
+    s.types === 'all' || s.types.includes(offerType)
+  );
+}
+
+// ─── RENDER SIDEBAR ───
+function renderNav() {
+  const steps = activeSteps();
+  const nav = document.getElementById('stepNav');
+  nav.innerHTML = '';
+  steps.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'subnav-step' + (i === cur ? ' active' : '') + (i < cur ? ' completed' : '');
+    div.setAttribute('data-i', i);
+    div.onclick = () => { if (i < cur) { cur = i; render(); } };
+    const check = i < cur ? '✓' : '·';
+    div.innerHTML = `<div class="sdot">${check}</div>${s.label}`;
+    nav.appendChild(div);
+  });
+}
+
+// ─── RENDER STEP CONTENT ───
+function render() {
+  const steps = activeSteps();
+  const step  = steps[cur];
+
+  // Show/hide screen divs
+  STEPS.forEach(s => {
+    const el = document.getElementById(s.id);
+    if (el) el.classList.remove('active');
+  });
+  const activeEl = document.getElementById(step.id);
+  if (activeEl) activeEl.classList.add('active');
+
+  // Apply type-conditional fields within the active screen
+  applyTypeFields();
+
+  // Sidebar
+  renderNav();
+
+  // Footer buttons
+  document.getElementById('backBtn').style.visibility = cur > 0 ? 'visible' : 'hidden';
+  const nb = document.getElementById('nextBtn');
+  nb.style.display = cur === steps.length - 1 ? 'none' : 'inline-flex';
+
+  // Review page
+  if (step.id === 'sReview') populateReview();
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── TYPE-CONDITIONAL FIELDS ───
+// Elements with data-show="scanner,app" are only visible
+// when offerType is in that comma-separated list
+function applyTypeFields() {
+  document.querySelectorAll('.type-field').forEach(el => {
+    if (!offerType) { el.classList.remove('type-hidden'); return; }
+    const show = (el.getAttribute('data-show') || '').split(',').map(s => s.trim());
+    el.classList.toggle('type-hidden', !show.includes(offerType));
+  });
+
+  // Tier section needs extra show logic (cond + type-field combined)
+  const tierSec = document.getElementById('tierSection');
+  if (tierSec) {
+    if (!offerType || offerType === 'news') {
+      tierSec.classList.add('type-hidden');
+    } else {
+      // Only show if a programme is selected
+      const progSel = document.querySelector('#s3 select');
+      if (progSel && progSel.value) {
+        tierSec.classList.remove('type-hidden');
+        tierSec.classList.add('show');
+      }
+    }
+  }
+
+  // Location optional for news
+  const locReq = document.getElementById('locReq');
+  const locDesc = document.getElementById('locDesc');
+  if (locReq && locDesc) {
+    if (offerType === 'news') {
+      locReq.style.display = 'none';
+      locDesc.textContent = 'Optional for News/Events/Promotions — select if the content relates to a specific location.';
+    } else {
+      locReq.style.display = 'inline';
+      locDesc.textContent = 'Select where this offer can be redeemed.';
+    }
+  }
+
+  // Update subnav context subtitle
+  const sub = document.getElementById('offerTypeDisplay');
+  if (sub) sub.textContent = offerType ? TYPE_NAMES[offerType] + ' · Draft' : 'Draft';
+}
+
+// ─── SELECT TYPE ───
+function selectType(el, type) {
+  document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  offerType = type;
+  cur = 0; // stay on step 1
+  applyTypeFields();
+  renderNav();
+}
+
+// ─── NAVIGATION ───
+function nextStep() {
+  const steps = activeSteps();
+  if (cur < steps.length - 1) { cur++; render(); }
+}
+function prevStep() {
+  if (cur > 0) { cur--; render(); }
+}
+
+// ─── REVIEW ───
+function populateReview() {
+  document.getElementById('rvType').textContent  = offerType ? TYPE_NAMES[offerType] : '—';
+  document.getElementById('rvName').textContent  = document.getElementById('offerName').value || '—';
+  document.getElementById('rvTitle').textContent = document.getElementById('titleField').value || '—';
+  document.getElementById('rvStart').textContent = document.getElementById('startDate').value || '—';
+  document.getElementById('rvEnd').textContent   = document.getElementById('endDate').value   || 'No expiry';
+}
+
+// ─── HELPERS ───
+// App flow selector
+function selAppFlow(el, flow) {
+  selRadio(el);
+  const codeSection    = document.getElementById('appCodeSection');
+  const messageSection = document.getElementById('appMessageSection');
+  // coupon → show code section; autogen → hide code section (no need to ask); message → show message
+  codeSection.classList.toggle('show',    flow === 'coupon');
+  messageSection.classList.toggle('show', flow === 'message');
+}
+
+// E-comm/POS coupon toggle
+function toggleEcommCoupon(tog) {
+  tog.classList.toggle('on');
+  const on = tog.classList.contains('on');
+  document.getElementById('ecommCodeSection').classList.toggle('show', on);
+}
+
+// Applies to (E-comm/POS discount)
+function selAppliesTo(el, scope) {
+  selRadio(el);
+  document.getElementById('specificItemCode').classList.toggle('show', scope === 'item');
+}
+
+function selRadio(el) {
+  el.closest('.radio-list').querySelectorAll('.radio-card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function selDiscount(el, type) {
+  selRadio(el);
+  document.getElementById('discCard').style.display   = type === 'disc'    ? 'block' : 'none';
+  document.getElementById('freeCard').style.display   = type === 'free'    ? 'block' : 'none';
+  document.getElementById('specialCard').style.display = type === 'special' ? 'block' : 'none';
+}
+
+function handleLocGroup(sel) {
+  document.getElementById('excludeCond').classList.toggle('show', sel.value === 'g');
+}
+
+function showTiers(sel) {
+  const sec = document.getElementById('tierSection');
+  if (!sec) return;
+  if (sel.value && offerType && offerType !== 'news') {
+    sec.classList.remove('type-hidden');
+    sec.classList.add('show');
+  } else {
+    sec.classList.remove('show');
+  }
+}
+
+function cnt(el, id, max) {
+  const n = el.value.length;
+  const out = document.getElementById(id);
+  out.textContent = `${n} / ${max}`;
+  out.classList.toggle('warn', n > max * 0.85);
+}
+
+function addTag(e, input) {
+  if (e.key === 'Enter' && input.value.trim()) {
+    e.preventDefault();
+    const wrap = input.closest('.tags-wrap');
+    const pill = document.createElement('span');
+    pill.className = 'tag-pill';
+    pill.innerHTML = `${input.value.trim()} <span class="tag-x" onclick="this.parentElement.remove()">×</span>`;
+    wrap.insertBefore(pill, input);
+    input.value = '';
+  }
+}
+
+// ─── INIT ───
+render();
+</script>
+</body>
+</html>
